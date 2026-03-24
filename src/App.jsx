@@ -8,7 +8,7 @@ const calculators = [
     formula: '(Entry Price × Lot Size × Contract Size × Margin%) ÷ Account Leverage',
     fields: ['Entry Price', 'Lot Size', 'Contract Size', 'Margin%', 'Account Leverage'],
     calculate: ({ 'Entry Price': entryPrice, 'Lot Size': lotSize, 'Contract Size': contractSize, 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) =>
-      (entryPrice * lotSize * contractSize * marginPercent) / accountLeverage,
+      (entryPrice * lotSize * contractSize * marginPercent/100) / accountLeverage,
     accent: 'gold',
   },
   {
@@ -27,7 +27,7 @@ const calculators = [
     description: 'Measure how leverage changes after margin requirement is applied.',
     formula: '(1 ÷ Margin%) × Account Leverage',
     fields: ['Margin%', 'Account Leverage'],
-    calculate: ({ 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) => (1 / marginPercent) * accountLeverage,
+    calculate: ({ 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) => (1 / marginPercent/100) * accountLeverage,
     accent: 'amber',
   },
   {
