@@ -27,7 +27,7 @@ const calculators = [
     description: 'Measure how leverage changes after margin requirement is applied.',
     formula: '(1 ÷ Margin%) × Account Leverage',
     fields: ['Margin%', 'Account Leverage'],
-    calculate: ({ 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) => (1 / marginPercent/100) * accountLeverage,
+    calculate: ({ 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) => (1 / marginPercent) * accountLeverage,
     accent: 'amber',
   },
   {
