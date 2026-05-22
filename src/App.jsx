@@ -8,8 +8,7 @@ const calculators = [
     formula: '(Entry Price × Lot Size × Contract Size × Margin%) ÷ Account Leverage',
     fields: ['Entry Price', 'Lot Size', 'Contract Size', 'Margin%', 'Account Leverage'],
     calculate: ({ 'Entry Price': entryPrice, 'Lot Size': lotSize, 'Contract Size': contractSize, 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) =>
-      (entryPrice * lotSize * contractSize * marginPercent/100) / accountLeverage,
-    accent: 'gold',
+      (entryPrice * lotSize * contractSize * marginPercent / 100) / accountLeverage,
   },
   {
     id: 'commission',
@@ -19,7 +18,6 @@ const calculators = [
     fields: ['Entry Price', 'Lot Size', 'Contract Size', 'Round Trip Commission'],
     calculate: ({ 'Entry Price': entryPrice, 'Lot Size': lotSize, 'Contract Size': contractSize, 'Round Trip Commission': roundTripCommission }) =>
       (entryPrice * lotSize * contractSize * roundTripCommission) / 100000,
-    accent: 'green',
   },
   {
     id: 'effective-leverage',
@@ -28,7 +26,6 @@ const calculators = [
     formula: '(1 ÷ Margin%) × Account Leverage',
     fields: ['Margin%', 'Account Leverage'],
     calculate: ({ 'Margin%': marginPercent, 'Account Leverage': accountLeverage }) => (1 / marginPercent) * accountLeverage,
-    accent: 'amber',
   },
   {
     id: 'loss-buy',
@@ -38,7 +35,6 @@ const calculators = [
     fields: ['Entry Price', 'Exit Price', 'Lot Size', 'Contract Size'],
     calculate: ({ 'Entry Price': entryPrice, 'Exit Price': exitPrice, 'Lot Size': lotSize, 'Contract Size': contractSize }) =>
       (entryPrice - exitPrice) * lotSize * contractSize,
-    accent: 'rose',
   },
   {
     id: 'loss-sell',
@@ -48,7 +44,6 @@ const calculators = [
     fields: ['Exit Price', 'Entry Price', 'Lot Size', 'Contract Size'],
     calculate: ({ 'Exit Price': exitPrice, 'Entry Price': entryPrice, 'Lot Size': lotSize, 'Contract Size': contractSize }) =>
       (exitPrice - entryPrice) * lotSize * contractSize,
-    accent: 'orange',
   },
   {
     id: 'margin-level',
@@ -57,7 +52,6 @@ const calculators = [
     formula: '(Available Equity ÷ Used Margin) × 100',
     fields: ['Available Equity', 'Used Margin'],
     calculate: ({ 'Available Equity': availableEquity, 'Used Margin': usedMargin }) => (availableEquity / usedMargin) * 100,
-    accent: 'olive',
   },
   {
     id: 'profit-buy',
@@ -67,7 +61,6 @@ const calculators = [
     fields: ['Exit Price', 'Entry Price', 'Lot Size', 'Contract Size'],
     calculate: ({ 'Exit Price': exitPrice, 'Entry Price': entryPrice, 'Lot Size': lotSize, 'Contract Size': contractSize }) =>
       (exitPrice - entryPrice) * lotSize * contractSize,
-    accent: 'lime',
   },
   {
     id: 'profit-sell',
@@ -77,17 +70,15 @@ const calculators = [
     fields: ['Entry Price', 'Exit Price', 'Lot Size', 'Contract Size'],
     calculate: ({ 'Entry Price': entryPrice, 'Exit Price': exitPrice, 'Lot Size': lotSize, 'Contract Size': contractSize }) =>
       (entryPrice - exitPrice) * lotSize * contractSize,
-    accent: 'gold',
   },
   {
     id: 'swaps',
     title: 'Swaps',
     description: 'Estimate overnight carrying cost based on price fluctuation and days held.',
-    formula: 'Selling Price × Lot Size × Contract Size × Minimum Price Fluctuation × Number of Days',
-    fields: ['Selling Price', 'Lot Size', 'Contract Size', 'Minimum Price Fluctuation', 'Number of Days'],
-    calculate: ({ 'Selling Price': sellingPrice, 'Lot Size': lotSize, 'Contract Size': contractSize, 'Minimum Price Fluctuation': minimumPriceFluctuation, 'Number of Days': numberOfDays }) =>
-      sellingPrice * lotSize * contractSize * minimumPriceFluctuation * numberOfDays,
-    accent: 'bronze',
+    formula: 'Swap Points × Lot Size × Contract Size × Minimum Price Fluctuation × Number of Days',
+    fields: ['Swap Points', 'Lot Size', 'Contract Size', 'Minimum Price Fluctuation', 'Number of Days'],
+    calculate: ({ 'Swap Points': swapPoints, 'Lot Size': lotSize, 'Contract Size': contractSize, 'Minimum Price Fluctuation': minimumPriceFluctuation, 'Number of Days': numberOfDays }) =>
+      swapPoints * lotSize * contractSize * minimumPriceFluctuation * numberOfDays,
   },
   {
     id: 'value-per-pip',
@@ -97,32 +88,8 @@ const calculators = [
     fields: ['Decimal Value', 'Lot Size', 'Contract Size'],
     calculate: ({ 'Decimal Value': decimalValue, 'Lot Size': lotSize, 'Contract Size': contractSize }) =>
       decimalValue * lotSize * contractSize,
-    accent: 'green',
   },
 ];
-
-const heroPairs = [
-  { pair: 'EUR / USD', spread: '0.1 pips', mood: 'Bullish setup' },
-  { pair: 'GBP / JPY', spread: '1.2 pips', mood: 'Momentum watch' },
-  { pair: 'USD / JPY', spread: '0.3 pips', mood: 'Risk control' },
-];
-
-const quickMetrics = [
-  { label: 'Margin planning', value: 'Pre-trade ready' },
-  { label: 'Profit & loss', value: 'Instant output' },
-  { label: 'Swap tracking', value: 'Overnight aware' },
-];
-
-const accentClassMap = {
-  gold: 'accent-gold',
-  green: 'accent-green',
-  amber: 'accent-amber',
-  rose: 'accent-rose',
-  orange: 'accent-orange',
-  olive: 'accent-olive',
-  lime: 'accent-lime',
-  bronze: 'accent-bronze',
-};
 
 function formatResult(value) {
   if (!Number.isFinite(value)) return '—';
@@ -137,26 +104,26 @@ function formatResult(value) {
   }).format(value);
 }
 
-function InteractiveCalculatorCard({ calculator }) {
+function CalculatorPanel({ calculator }) {
   const [values, setValues] = useState(
     Object.fromEntries(calculator.fields.map((field) => [field, '']))
   );
 
-  const result = useMemo(() => {
+  const { display, status } = useMemo(() => {
     const hasBlankField = calculator.fields.some((field) => values[field] === '');
-    if (hasBlankField) return 'Fill all fields';
+    if (hasBlankField) return { display: '—', status: 'Fill all fields to calculate' };
 
     const numericValues = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, Number(value)])
     );
 
     const hasInvalidNumber = Object.values(numericValues).some((value) => Number.isNaN(value));
-    if (hasInvalidNumber) return 'Enter valid numbers';
+    if (hasInvalidNumber) return { display: '—', status: 'Enter valid numbers' };
 
     const computed = calculator.calculate(numericValues);
-    if (!Number.isFinite(computed)) return 'Check your inputs';
+    if (!Number.isFinite(computed)) return { display: '—', status: 'Check your inputs' };
 
-    return formatResult(computed);
+    return { display: formatResult(computed), status: 'Result' };
   }, [calculator, values]);
 
   const resetFields = () => {
@@ -164,24 +131,25 @@ function InteractiveCalculatorCard({ calculator }) {
   };
 
   return (
-    <div className={`calculator-card ${accentClassMap[calculator.accent]}`}>
-      <div className="card-glow" />
-      <div className="card-header">
-        <span className="card-badge">Formula</span>
+    <div className="panel">
+      <div className="panel-head">
         <h2>{calculator.title}</h2>
         <p>{calculator.description}</p>
       </div>
 
-      <div className="formula-box">{calculator.formula}</div>
+      <div className="formula-box">
+        <span>Formula</span>
+        <code>{calculator.formula}</code>
+      </div>
 
-      <form className="calculator-form" onSubmit={(event) => event.preventDefault()}>
+      <form className="field-grid" onSubmit={(event) => event.preventDefault()}>
         {calculator.fields.map((field) => (
-          <label key={field} className="input-wrap">
+          <label key={field} className="field">
             <span>{field}</span>
             <input
               type="number"
               step="any"
-              placeholder={field}
+              placeholder="0"
               value={values[field]}
               onChange={(event) =>
                 setValues((previous) => ({
@@ -194,10 +162,10 @@ function InteractiveCalculatorCard({ calculator }) {
         ))}
       </form>
 
-      <div className="card-footer">
+      <div className="panel-foot">
         <div className="result-box">
-          <span>Result</span>
-          <strong>{result}</strong>
+          <span>{status}</span>
+          <strong>{display}</strong>
         </div>
         <button type="button" className="reset-button" onClick={resetFields}>
           Clear
@@ -208,112 +176,32 @@ function InteractiveCalculatorCard({ calculator }) {
 }
 
 function App() {
+  const [selectedId, setSelectedId] = useState(calculators[0].id);
+  const selected = calculators.find((item) => item.id === selectedId);
+
   return (
-    <main className="app-shell">
-      <section className="hero-section">
-        <div className="hero-copy">
-          <span className="eyebrow">Forex Trading Calculator Suite</span>
-          <h1>Plan margin, profit, loss, swaps, commissions, and leverage with a trading-focused dashboard.</h1>
-          <p>
-            Built for forex traders who need quick answers before and after entering a position.
-            Fill in the values, review the result instantly, and move through every calculation in
-            one premium interface.
-          </p>
+    <main className="app">
+      <header className="app-header">
+        <span className="brand">Forex Trading Calculator</span>
+        <h1>Run a single calculation, cleanly.</h1>
+      </header>
 
-          <div className="hero-actions">
-            <a href="#calculators" className="primary-button">
-              Open calculators
-            </a>
-            <a href="#market-overview" className="secondary-button">
-              View forex overview
-            </a>
-          </div>
+      <div className="selector">
+        <label htmlFor="calculator-select">Select calculator</label>
+        <select
+          id="calculator-select"
+          value={selectedId}
+          onChange={(event) => setSelectedId(event.target.value)}
+        >
+          {calculators.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </div>
 
-          <div className="hero-benefits">
-            <div>
-              <strong>10</strong>
-              <span>forex calculators</span>
-            </div>
-            <div>
-              <strong>Instant</strong>
-              <span>live calculation updates</span>
-            </div>
-            <div>
-              <strong>Clean</strong>
-              <span>field-by-field placeholders</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="market-panel" id="market-overview">
-          <div className="market-panel-header">
-            <div>
-              <span className="market-label">Forex desk overview</span>
-              <h2>Trade smarter with calculator-first planning.</h2>
-            </div>
-            <div className="pulse-chip">Live-style UI</div>
-          </div>
-
-          <div className="pair-list">
-            {heroPairs.map((item) => (
-              <div key={item.pair} className="pair-card">
-                <div>
-                  <strong>{item.pair}</strong>
-                  <span>{item.mood}</span>
-                </div>
-                <b>{item.spread}</b>
-              </div>
-            ))}
-          </div>
-
-          <div className="chart-card">
-            <div className="chart-copy">
-              <span>Execution flow</span>
-              <strong>Check margin before the trade, profit and swaps after the move.</strong>
-            </div>
-            <div className="candle-chart" aria-hidden="true">
-              <span className="candle green tall" />
-              <span className="candle gold short" />
-              <span className="candle green medium" />
-              <span className="candle red tall" />
-              <span className="candle gold medium" />
-              <span className="candle green tall" />
-              <span className="candle red short" />
-              <span className="candle green medium" />
-            </div>
-          </div>
-
-          <div className="metric-grid">
-            {quickMetrics.map((metric) => (
-              <div key={metric.label} className="metric-card">
-                <span>{metric.label}</span>
-                <strong>{metric.value}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="info-strip">
-        <div>
-          <span>Trading-focused layout</span>
-          <p>Hero section now reflects forex workflows instead of generic app stats.</p>
-        </div>
-        <div>
-          <span>Coinexx-inspired palette</span>
-          <p>Dark premium background with gold and green accents for a broker-style feel.</p>
-        </div>
-        <div>
-          <span>Instant calculator feedback</span>
-          <p>Every input keeps the exact field name as the placeholder and updates results live.</p>
-        </div>
-      </section>
-
-      <section className="calculator-grid" id="calculators">
-        {calculators.map((calculator) => (
-          <InteractiveCalculatorCard key={calculator.id} calculator={calculator} />
-        ))}
-      </section>
+      <CalculatorPanel key={selected.id} calculator={selected} />
     </main>
   );
 }
